@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Requests</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Requests</h1>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th style="font-size: 20px;">User ID</th>
+                <th style="font-size: 20px;">Book Name</th>
+                <th style="font-size: 20px;">Date</th>
+                <th style="font-size: 20px;">Status</th>
+                <th style="font-size: 20px;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for request, book in requests %}
+            <tr>
+                <td style="font-size: 14px;">{{ request.userid }}</td>
+                <td style="font-size: 14px;">{{ book.bookname }}</td>
+                <td style="font-size: 14px;">{{ request.date }}</td>
+                <td style="font-size: 14px;">
+                    {% if request.access == 1 %}
+                    Accepted
+                    {% elif request.access == 0 %}
+                    Rejected
+                    {% else %}
+                    Pending
+                    {% endif %}
+                </td>
+                <td>
+                    <form action="/handle_request/{{ request.userid }}/{{ request.bookid }}" method="POST">
+                        <input type="radio" id="accept" name="action" value="accept">
+                        <label for="accept" style="font-size: 14px;" >Accept</label>
+                        <input type="radio" id="reject" name="action" value="reject">
+                        <label for="reject" style="font-size: 14px;">Reject</label>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                    </form>                    
+                </td>
+                <td>
+                    <form action="{{ url_for('delete_request', book_id=request.bookid) }}" method="POST">
+                        <button type="submit" class="btn btn-danger" style="font-size: 14px;">Delete Request</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+  </div>
+</body>
+</html>

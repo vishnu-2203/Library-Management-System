@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Library</title>
+   <!-- Latest compiled and minified CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Bundle (JS and Popper.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+  <!-- Latest compiled JavaScript -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script> 
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+    /* Add your custom styles here */
+    .image-container {
+      width: 100%;
+      height: 300px; /* Adjust height as needed */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cropped-image {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <!-- Grey with black text -->
+  <nav class="navbar navbar-expand-lg bg-body-tertiary">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">ReadMyBook.com</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Explore
+            </a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{{ url_for('home') }}">Read Books</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('home', sort='rating') }}">Audio Books</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('home', sort='time') }}">Visual Learning</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('askhome') }}">Ask</a></li>
+            </ul>
+          </li>
+          
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('author') }}">Author Profile</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Sort By
+            </a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{{ url_for('home', sort='name') }}">Name</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('home', sort='rating') }}">Rating</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('home', sort='time') }}">Time</a></li>
+            </ul>
+          </li>
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Categories
+            </a>
+            <ul class="dropdown-menu">
+              {% for category in categories %}
+                <li><a class="dropdown-item" href="{{ url_for('category_books', category=category.category) }}">{{category.category}}</a></li>
+              {% endfor %}
+            </ul>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" aria-current="page" href="{{ url_for('mybooks') }}">My Books</a>
+        </li>
+        </ul>
+        <form class="d-flex" role="search" action="{{ url_for('search_results') }}" method="GET">
+          <input class="form-control me-2" type="search" name="query" placeholder="Search" aria-label="Search">
+          <select class="form-select" name="search_by">
+              <option value="author">Search by Author</option>
+              <option value="book">Search by Book</option>
+          </select>
+          <button class="btn btn-outline-success" type="submit">Search</button>
+        </form>
+      
+      </div>
+    </div>
+  </nav>
+  <div id="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+  </div>
+
+  <script>
+      // Function to remove flash messages after 3 seconds
+      document.addEventListener('DOMContentLoaded', function () {
+          const flashMessages = document.querySelectorAll('.flash-message');
+          flashMessages.forEach(function (flash) {
+              setTimeout(function () {
+                  flash.remove();
+              }, 3000);
+          });
+      });
+  </script>
+  <!-- Carousel -->
+  <div id="demo" class="carousel slide" data-bs-ride="carousel">
+
+    <!-- Indicators/dots -->
+    <div class="carousel-indicators">
+      <button type="button" data-bs-target="#demo" data-bs-slide-to="0" class="active"></button>
+      <button type="button" data-bs-target="#demo" data-bs-slide-to="1"></button>
+      <button type="button" data-bs-target="#demo" data-bs-slide-to="2"></button>
+    </div>
+
+    <!-- The slideshow/carousel -->
+    <div class="carousel-inner slide">
+      <div class="carousel-item active">
+        <img src="{{ url_for('static', filename='images/cs.jpg') }}" alt="Harry Potter" class="d-block w-100">
+      </div>
+      <div class="carousel-item">
+        <img src="{{ url_for('static', filename='images/TRENDING.jpg') }}" alt="Chicago" class="d-block w-100" >
+      </div>
+      <div class="carousel-item">
+        <img src="{{ url_for('static', filename='images/la.jpg') }}" alt="Shaastra IIT Madras" class="d-block w-100" >
+      </div>
+    </div>
+
+    <!-- Left and right controls/icons -->
+    <button class="carousel-control-prev" type="button" data-bs-target="#demo" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#demo" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+  </div>
+  <div class="container-fluid bg-light pt-5 pb-5">
+    <h1 class="text-center mb-4">Categories</h1>
+    
+    <div class="row">
+      {% for category, num_books, description, image_filename , rating in category_counts %}
+      <div class="col-md-3 mb-4">
+        <div class="card">
+          <div class="image-container">
+            <img src="{{ url_for('static', filename='images/' + image_filename) }}" class="card-img-top cropped-image" alt="{{ category }}">
+          </div>
+          <div class="card-body">
+            <h5 class="card-title">{{ category }}</h5>
+            <p class="card-text">{{ description }}</p>
+            <p class="card-text">Number of Books: {{ num_books }}</p> <!-- Display the number of books -->
+            <a href="{{ url_for('category_books', category=category) }}" class="btn btn-primary">Explore</a>
+            <form action="{{ url_for('rate_category', category=category) }}" method="POST"  class="mt-auto">
+              <div class="form-group mt-2">
+                  <label for="rating">Rate this category:({{ rating }})</label><br>
+                  <input type="hidden" id="rating_{{ i }}" name="rating" value="0"> <!-- Hidden input with unique ID -->
+                  <span class="star" data-value="1" data-category="{{ i }}">&#9733;</span> <!-- Add data-category attribute -->
+                  <span class="star" data-value="2" data-category="{{ i }}">&#9733;</span>
+                  <span class="star" data-value="3" data-category="{{ i }}">&#9733;</span>
+                  <span class="star" data-value="4" data-category="{{ i }}">&#9733;</span>
+                  <span class="star" data-value="5" data-category="{{ i }}">&#9733;</span>
+              </div>
+              <button type="submit" class="btn btn-success">Submit Rating</button>
+          </form>
+          
+          <script>
+          document.addEventListener('DOMContentLoaded', function() {
+              const stars = document.querySelectorAll('.star');
+              
+              stars.forEach(function(star) {
+                  star.addEventListener('click', function() {
+                      const value = parseInt(this.getAttribute('data-value'));
+                      const category = this.getAttribute('data-category'); // Get the category identifier
+                      document.getElementById('rating_' + category).value = value; // Update the corresponding hidden input
+                      // Highlight selected stars for the current category
+                      const categoryStars = document.querySelectorAll('.star[data-category="' + category + '"]');
+                      categoryStars.forEach(function(s) {
+                          if (parseInt(s.getAttribute('data-value')) <= value) {
+                              s.classList.add('selected');
+                          } else {
+                              s.classList.remove('selected');
+                          }
+                      });
+                  });
+              });
+          });
+          </script>
+          
+          <style>
+          .star {
+              cursor: pointer;
+          }
+          .selected {
+              color: gold; /* Change color to indicate selection */
+          }
+          </style>
+          
+            
+            <style>
+            .star {
+              cursor: pointer;
+            }
+            .selected {
+              color: gold; /* Change color to indicate selection */
+            }
+            </style>
+            
+            
+            
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <title>Books by Author</title>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container-fluid">
+          <a class="navbar-brand" href="#">ReadMyBook.com</a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+                <a class="nav-link active" aria-current="page" href="#">Home</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('author') }}">Author Profile</a>
+              </li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    Sort By
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{{ url_for('home', sort='name') }}">Name</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('home', sort='rating') }}">Rating</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('home', sort='time') }}">Time</a></li>
+                </ul>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    Categories
+                </a>
+                <ul class="dropdown-menu">
+                  {% for category in categories %}
+                    <li><a class="dropdown-item" href="{{ url_for('category_books', category=category.category) }}">{{category.category}}</a></li>
+                  {% endfor %}
+                </ul>
+            </li>
+            </ul>
+            <form class="d-flex" role="search" action="{{ url_for('search_results') }}" method="GET">
+              <input class="form-control me-2" type="search" name="query" placeholder="Search" aria-label="Search">
+              <select class="form-select" name="search_by">
+                  <option value="author">Search by Author</option>
+                  <option value="book">Search by Book</option>
+              </select>
+              <button class="btn btn-outline-success" type="submit">Search</button>
+            </form>
+          
+          </div>
+        </div>
+      </nav>
+      <div class="container">
+        <h1>Authors</h1>
+        <div class="row">
+          {% for author in authors %}
+          <div class="col-md-6">
+              <div class="card h-100 mb-4">
+                  <div class="card-header">
+                      <a class="card-title" href="{{ url_for('viewbooks', userid=author.username) }}">Username: {{ author.username }}</a>
+                  </div>
+                  <div class="card-body">
+                      <h5 class="card-title">Author Name: {{ author.name }}</h5>
+                      <p class="card-text">Description: {{ author.description }}</p>
+                  </div>
+              </div>
+          </div>
+          {% endfor %}
+      </div>
+      
+      
+    
+
+    
+</body>
+</html>

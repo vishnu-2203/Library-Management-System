@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Book</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-PkXWsp6sxo7rwE5ag+MtwPtpvzM2hcg4Fy0ub4FLpxNA5KvyTdDxopfW2t7P2iFg" crossorigin="anonymous">
+</head>
+<body>
+  <div class="container">
+    <h1>Edit Book</h1>
+    <form action="{{ url_for('update_book', book_id=book.bookid) }}" method="POST" enctype="multipart/form-data">
+      <div class="mb-3">
+        <label for="bookname" class="form-label" style="font-size: 20px;">Book Name</label>
+        <input type="text" class="form-control" id="bookname" name="bookName" value="{{ book.bookname }}" required>
+      </div>
+      <div class="form-group">
+        <label for="categories" style="font-size: 17px;">Categories:</label>
+        <select class="form-control" id="category" name="category">
+          {% for category in categories %}
+            <option value="{{ category.category }}">{{ category.category }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    
+    
+      <div class="mb-3">
+        <label for="author" class="form-label"  style="font-size: 20px;" >Author</label>
+        <input type="text" class="form-control" id="author" name="author" value="{{ book.author }}" required>
+      </div>
+      <div class="mb-3">
+        <label for="userid" class="form-label"  style="font-size: 20px;" >User ID</label>
+        <input type="text" class="form-control" id="userid" name="userid" value="{{ book.userid }}" required>
+      </div>
+      <div class="mb-3">
+        <label for="book_description" class="form-label"  style="font-size: 20px;">Book Description</label>
+        <textarea class="form-control" id="book_description" name="book_description" rows="3" required>{{ book.book_description }}</textarea>
+      </div>
+      <div class="mb-3">
+        <label for="image" class="form-label"  style="font-size: 20px;">Book Image</label>
+        <input type="file" class="form-control" id="image" name="image">
+      </div>
+      <div class="mb-3">
+        <label for="pdf" class="form-label"  style="font-size: 20px;">Book PDF</label>
+        <input type="file" class="form-control" id="pdf" name="pdf">
+      </div>
+      <button type="submit" class="btn btn-primary"  style="font-size: 20px;">Update Book</button>
+    </form>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" integrity="sha384-vADbOyTFx8mcFuHBLyZZ4KGtHxzJGv6fwB/5vM6cuRlAsTyeEH3wPPgxmjIAX3su" crossorigin="anonymous"></script>
+</body>
+</html>

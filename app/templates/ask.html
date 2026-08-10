@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>admin login</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+    body, html {
+      height: 100%;
+      margin: 0;
+    }
+    .video-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+    }
+    video {
+      min-width: 100%;
+      min-height: 100%;
+      width: auto;
+      height: auto;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .overlay-form {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(255, 255, 255, 0.8);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 0px 20px 0px rgba(0,0,0,0.75);
+    }
+    .logo-container {
+      display: flex;
+      justify-content: center;
+    }
+    .logo-container {
+    margin-top: 20px; /* Adjust this value as needed */
+    }
+  </style>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+      .container {
+          margin-top: 50px;
+      }
+      #response {
+          margin-top: 20px;
+      }
+  </style>
+</head>
+<body>
+    <div class="video-container">
+    <video autoplay muted loop>
+        <source src="{{ url_for('static', filename='videos/prompt.mp4') }}" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    </div>
+    <!-- Bootstrap JS and jQuery -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <div class="container">
+        <div class="card">
+            <div class="logo-container mb-4">
+                <img src="{{ url_for('static', filename='images/study.png') }}" alt="Company Logo" style="max-width: 100px;">
+            </div>
+            
+            <div class="card-body">
+                <h1 class="card-title mb-4">Ask me</h1>
+                <div class="form-group">
+                    <label for="prompt">Enter your prompt:</label>
+                    <textarea class="form-control" id="prompt" rows="4" placeholder="Enter your prompt here..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="submitPrompt()">Ask</button>
+                <div id="response" class="mt-4"></div>
+            </div>
+        </div>
+    </div>
+    
+
+
+    <script>
+        function submitPrompt() {
+            var prompt = document.getElementById('prompt').value;
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', '/ask', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    var response = JSON.parse(xhr.responseText).response;
+                    document.getElementById('response').innerHTML = response;
+                } else {
+                    console.error('Request failed. Status: ' + xhr.status);
+                }
+            };
+            xhr.send(JSON.stringify({ 'prompt': prompt }));
+        }
+    </script>
+
+</body>

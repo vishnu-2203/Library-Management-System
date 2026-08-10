@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Management</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-PkXWsp6sxo7rwE5ag+MtwPtpvzM2hcg4Fy0ub4FLpxNA5KvyTdDxopfW2t7P2iFg" crossorigin="anonymous">
+</head>
+<body>
+    <div id="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    {% if category == 'warning' %}
+                        <div class="flash-message alert alert-danger">
+                            {{ message }}
+                        </div>
+                    {% else %}
+                        <div class="flash-message alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+    
+    <script>
+        // Function to remove flash messages after 3 seconds
+        document.addEventListener('DOMContentLoaded', function () {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(function (flash) {
+                setTimeout(function () {
+                    flash.remove();
+                }, 3000);
+            });
+        });
+    </script>
+  <h1>Book Management</h1>
+  <table class="table">
+    <thead>
+      <tr>
+        <th style="font-size: 20px;">ID</th>
+        <th style="font-size: 20px;">Title</th>
+        <th style="font-size: 20px;">Author</th>
+        <th style="font-size: 20px;">Image</th>
+        <th style="font-size: 20px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td style="font-size: 14px;">{{ book.bookid }}</td>
+        <td style="font-size: 14px;">{{ book.bookname }}</td>
+        <td style="font-size: 14px;">{{ book.author }}</td>
+        <td style="font-size: 14px;"><img src="{{ url_for('static', filename='uploads/' + book.bookadd) }}" alt="{{ book.bookname }}" style="width: 100px;"></td>
+        <td style="font-size: 14px;">
+            <a href="{{ url_for('edit_book', bookid=book.bookid) }}" class="btn btn-primary">Edit</a>
+            <button class="btn btn-danger" onclick="deleteBook({{ book.bookid }})">Delete</button>
+        </td>        
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  
+  <div id="editBookModal" class="modal fade" style="display:none;">
+    <h2>Edit Book</h2>
+    <form id="editBookForm" enctype="multipart/form-data">
+      <input type="hidden" id="bookId" name="id">
+      <input type="text" id="editTitle" name="title" placeholder="Title" required><br>
+      <input type="text" id="editAuthor" name="author" placeholder="Author" required><br>
+      <input type="file" id="editImage" name="image" accept="image/*"><br>
+      <input type="file" id="editPdf" name="pdf" accept=".pdf"><br>
+      <button type="submit" class="btn btn-primary">Update Book</button>
+    </form>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" integrity="sha384-vADbOyTFx8mcFuHBLyZZ4KGtHxzJGv6fwB/5vM6cuRlAsTyeEH3wPPgxmjIAX3su" crossorigin="anonymous"></script>
+
+  <script>
+
+    function deleteBook(id) {
+      if (confirm('Are you sure you want to delete this book?')) {
+        fetch('/delete_book/' + id)
+          .then(response => {
+            if (response.redirected) {
+              window.location.href = response.url;
+            }
+          })
+          .catch(error => console.error('Error:', error));
+      }
+    }
+  </script>
+</body>
+</html>

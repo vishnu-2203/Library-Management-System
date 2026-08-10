@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Information Form with Background Video</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+    .video-container {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+    }
+    video {
+      width: 100%;
+      height: auto;
+    }
+    .form-container {
+      position: relative;
+      z-index: 1;
+    }
+    .card {
+      background-color: rgba(255, 255, 255, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <div id="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'warning' %}
+                    <div class="flash-message alert alert-danger">
+                        {{ message }}
+                    </div>
+                {% else %}
+                    <div class="flash-message alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<script>
+    // Function to remove flash messages after 3 seconds
+    document.addEventListener('DOMContentLoaded', function () {
+        const flashMessages = document.querySelectorAll('.flash-message');
+        flashMessages.forEach(function (flash) {
+            setTimeout(function () {
+                flash.remove();
+            }, 3000);
+        });
+    });
+</script>
+<div class="form-container container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h4 style="font-size: 20px;">Book Information</h4>
+        </div>
+        <div class="card-body">
+          <form action="/add_book" method="POST" enctype="multipart/form-data" id="bookForm">
+            <div class="form-group">
+              <label for="username"  style="font-size: 17px;">Username</label>
+              <input type="text" class="form-control" id="username" placeholder="Enter username" name="username" required>
+            </div>
+            <div class="form-group">
+              <label for="authorName" style="font-size: 17px;">Author Name:</label>
+              <input type="text" class="form-control" id="authorName" name="authorName" placeholder="Enter author name">
+            </div>
+            <div class="form-group">
+              <label for="bookName" style="font-size: 17px;">Book Name:</label>
+              <input type="text" class="form-control" id="bookName" name="bookName" placeholder="Enter book name">
+            </div>
+            <div class="form-group">
+              <label for="authorName" style="font-size: 17px;">Book Description</label>
+              <input type="text" class="form-control" id="book_description" name="book_description" placeholder="Enter Book Description">
+            </div>
+            
+            <div class="form-group">
+              <label for="categories" style="font-size: 17px;">Categories:</label>
+              <select class="form-control" id="categories" name="categories">
+                {% for category in categories %}
+                  <option value="{{ category.category }}">{{ category.category }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pdfFile" style="font-size: 17px;">Upload Book PDF:</label>
+              <input type="file" class="form-control-file" id="pdfFile" name="pdfFile" style="font-size: 17px;" accept=".pdf">
+            </div>
+            <div class="form-group">
+              <label for="frontPageImage" style="font-size: 17px;">Upload Book Front Page Image:</label>
+              <input type="file" class="form-control-file" id="frontPageImage" name="frontPageImage" style="font-size: 17px;" accept="image/*">
+            </div>
+          
+            <button type="submit" class="btn btn-primary btn-block" value="Submit" >Submit</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script>
+$(document).ready(function() {
+  // Submit form using AJAX
+  $('#bookForm').submit(function(event) {
+    event.preventDefault(); // Prevent default form submission
+
+    // Serialize form data
+    var formData = new FormData($(this)[0]);
+
+    // Make AJAX POST request
+    $.ajax({
+      type: 'POST',
+      url: '/add_book',
+      data: formData,
+      contentType: false,
+      processData: false,
+      success: function(response) {
+        // Show success message
+        alert(response.message);
+      },
+      error: function(xhr, status, error) {
+        // Show error message
+        alert('Error: ' + xhr.responseJSON.error);
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>

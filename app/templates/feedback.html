@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Librarian Dashboard</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container-fluid">
+          <a class="navbar-brand" href="#">Navbar</a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+                <a class="nav-link active" aria-current="page" href="#">Home</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">Link</a>
+              </li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Dropdown
+                </a>
+                <ul class="dropdown-menu">
+              
+                </ul>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link disabled" aria-disabled="true">Disabled</a>
+              </li>
+            </ul>
+            <form class="d-flex" role="search">
+              <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+              <button class="btn btn-outline-success" type="submit">Search</button>
+            </form>
+          </div>
+        </div>
+      </nav>
+      <div id="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+      </div>
+    
+      <script>
+          // Function to remove flash messages after 3 seconds
+          document.addEventListener('DOMContentLoaded', function () {
+              const flashMessages = document.querySelectorAll('.flash-message');
+              flashMessages.forEach(function (flash) {
+                  setTimeout(function () {
+                      flash.remove();
+                  }, 3000);
+              });
+          });
+      </script>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Left Sidebar with Options -->
+      {% if book %}
+      
+      <div class="col-md-3 bg-dark" style="height: 100vh;">
+        <h3 class="mt-4 mb-4" style="color:white;">Book Details</h3>
+        <img src="{{ url_for('static', filename='images/' + book.bookadd + book.format) }}" class="img-fluid" alt="Book Image">
+        <ul class="list-group" >
+            <a class="list-group-item"  style="color: black !important;"><strong>Author:</strong>{{ book.author }}</a>
+            <a class="list-group-item"  style="color: black !important;"><strong>BookName:</strong>{{ book.bookname }}</a>
+            <a class="list-group-item"  style="color: black !important;"><strong>Category:</strong>{{ book.category }}</a>
+        </ul>
+      </div>
+      
+      {% endif %}
+      
+      <!-- Right Section for Detail Editing -->
+      <div class="col-md-9" style="height: 100vh;">
+        <div class="container">
+          <div class="row mt-4">
+            <div class="col">
+              <h1>Feedback for {{ book.bookname }}</h1>
+  
+          <div class="row">
+              <!-- Feedback form -->
+              <div class="col-md-3 bg-dark"> <!-- Add bg-dark class to the column for blue background -->
+                  <form method="post">
+                      <div class="form-group">
+                          <label for="feedback" style="color:white;" >Feedback:</label>
+                          <textarea class="form-control" id="feedback" name="feedback" rows="5" required></textarea>
+                      </div>
+                      <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                  </form>
+              </div>
+  
+              <!-- Display existing feedback -->
+              <div class="col-md-9">
+                  {% if feedbacks %}
+                      <h2>Existing Feedback:</h2>
+                      <ul>
+                          {% for feedback in feedbacks %}
+                              <li>{{ feedback.username }}: {{ feedback.feedback }}</li>
+                          {% endfor %}
+                      </ul>
+                  {% else %}
+                      <p>No feedback yet.</p>
+                  {% endif %}
+              </div>
+          </div>
+      </div>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      </div>
+    </div>
+  </div>
+</body>
+</html>

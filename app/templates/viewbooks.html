@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>user login</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Bundle (JS and Popper.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <style>
+    .star {
+        cursor: pointer;
+    }
+    .selected {
+        color: gold; /* Change color to indicate selection */
+    }
+  </style>
+  <style>
+    .book-card {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+  
+</head>
+<body>
+  <!-- Grey with black text -->
+  <div>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">ReadMyBook.com</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link active" aria-current="page" href="#">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('author') }}">Author Profile</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Sort By
+              </a>
+              <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="{{ url_for('home', sort='name') }}">Name</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('home', sort='rating') }}">Rating</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('home', sort='time') }}">Time</a></li>
+              </ul>
+          </li>
+          <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Categories
+              </a>
+              <ul class="dropdown-menu">
+                {% for category in categories %}
+                  <li><a class="dropdown-item" href="{{ url_for('category_books', category=category.category) }}">{{category.category}}</a></li>
+                {% endfor %}
+              </ul>
+          </li>
+          </ul>
+          <form class="d-flex" role="search" action="{{ url_for('search_results') }}" method="GET">
+            <input class="form-control me-2" type="search" name="query" placeholder="Search" aria-label="Search">
+            <select class="form-select" name="search_by">
+                <option value="author">Search by Author</option>
+                <option value="book">Search by Book</option>
+            </select>
+            <button class="btn btn-outline-success" type="submit">Search</button>
+          </form>
+        
+        </div>
+      </div>
+    </nav>
+  </div>
+
+
+
+  <div id="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'warning' %}
+                    <div class="flash-message alert alert-danger">
+                        {{ message }}
+                    </div>
+                {% else %}
+                    <div class="flash-message alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<script>
+    // Function to remove flash messages after 3 seconds
+    document.addEventListener('DOMContentLoaded', function () {
+        const flashMessages = document.querySelectorAll('.flash-message');
+        flashMessages.forEach(function (flash) {
+            setTimeout(function () {
+                flash.remove();
+            }, 3000);
+        });
+    });
+</script>
+
+  <div class="container-fluid bg-light pt-5 pb-5">
+    <h1 class="text-center mb-4">{{ category }}</h1>
+    <div class="row">
+      {% for book in books %}
+        <div class="col-md-3 mb-4">
+          <div class="card h-100 d-flex flex-column"> <!-- Add classes for flexbox and set card height -->
+            <div class="image-container">
+              <img src="{{ url_for('static', filename='images/' + book.bookadd + book.format) }}" class="card-img-top cropped-image" alt="{{ book.bookname }}">
+            </div>
+            <div class="card-body flex-grow-1">
+              <h5 class="card-title">{{ book.bookname }}</h5>
+              <p class="card-text">Author: {{ book.author }}</p>
+              <p class="card-text">User ID: {{ book.userid }}</p>
+              <p class="card-text">{{ book.description }}</p>
+            </div>
+            <div> <!-- Footer for the button -->
+              <a href="{{ url_for('request_book', book_id=book.bookid)}}" class="btn btn-primary mt-auto">Access Book</a> <!-- Add a button for accessing the book -->
+              {% for request in requestss %}
+                {% if  request.bookid == book.bookid %}
+                  {% if request.access is none %}
+                    <button class="btn btn-warning mt-auto" disabled>Pending</button>
+                  {% elif request.access == 0 %}
+                    <button class="btn btn-danger mt-auto" disabled>Rejected</button>
+                  {% elif request.access == 1 %}
+
+                    <a href="{{ url_for('read', bookadd=book.bookadd) }}" class="btn btn-success mt-auto">Read</a>
+                    <a href="{{ url_for('returnbook', book_id=request.bookid) }}" class="btn btn-success mt-auto">Return</a>
+  
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            </div>
+            <form action="{{ url_for('rate_book', book_id=book.bookid) }}" method="POST" class="mt-auto"> <!-- Add a form for rating -->
+              <div class="form-group mt-2">
+                <label for="rating">Rate this Book:</label><br>
+                <input type="hidden" id="rating_{{ i }}" name="rating" value="0"> <!-- Hidden input with unique ID -->
+                <span class="star" data-value="1" data-category="{{ i }}">&#9733;</span> <!-- Add data-category attribute -->
+                <span class="star" data-value="2" data-category="{{ i }}">&#9733;</span>
+                <span class="star" data-value="3" data-category="{{ i }}">&#9733;</span>
+                <span class="star" data-value="4" data-category="{{ i }}">&#9733;</span>
+                <span class="star" data-value="5" data-category="{{ i }}">&#9733;</span>
+              </div>
+              <button type="submit" class="btn btn-success">Submit Rating</button>
+            </form>
+            <div class="mt-3">
+              <a href="{{ url_for('payment',book_id=book.bookid) }}" class="btn btn-primary" id="buyOrRentBtn">Buy or Rent</a>
+              <a href="{{ url_for('feedback', book_id=book.bookid) }}" class="btn btn-secondary" id="feedbackBtn">Feedback</a>
+
+            </div>
+            
+            <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Bootstrap JS (optional) -->
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+  
+</body>

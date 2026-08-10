@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Available E-books</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container mt-5">
+    <h2>Available E-books in the Library</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col" style="font-size: 20px;">Book Id</th>
+          <th scope="col" style="font-size: 20px;">Book Name</th>
+          <th scope="col" style="font-size: 20px;">Category</th>
+          <th scope="col" style="font-size: 20px;">Author</th>
+          <th scope="col" style="font-size: 20px;">User ID</th>
+          <th scope="col" style="font-size: 20px;">Book Description</th>
+          <th scope="col" style="font-size: 20px;">Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in books %}
+        <tr>
+          <td style="font-size: 14px;">{{ book.bookid }}</td>
+          <td style="font-size: 14px;">{{ book.bookname }}</td>
+          <td style="font-size: 14px;">{{ book.category }}</td>
+          <td style="font-size: 14px;">{{ book.author }}</td>
+          <td style="font-size: 14px;">{{ book.userid }}</td>
+          <td style="font-size: 14px;">{{ book.book_description }}</td>
+          <td style="font-size: 14px;">{{ book.date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Librarian Dashboard</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+    .logo-container{
+      display: flex;
+      justify-content: center;
+    }
+    .logo-container {
+      margin-top: 20px; /* Adjust the value as needed */
+    }
+    .centered-text {
+      text-align: center;
+      color: white;
+      margin-top: 4rem; /* Adjust margin as needed */
+      margin-bottom: 4rem; /* Adjust margin as needed */
+    }
+  </style>
+</head>
+<body>
+
+
+      <div id="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+      </div>
+    
+      <script>
+          // Function to remove flash messages after 3 seconds
+          document.addEventListener('DOMContentLoaded', function () {
+              const flashMessages = document.querySelectorAll('.flash-message');
+              flashMessages.forEach(function (flash) {
+                  setTimeout(function () {
+                      flash.remove();
+                  }, 3000);
+              });
+          });
+      </script>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Left Sidebar with Options -->
+      <div class="col-md-3 bg-dark" style="height: 100vh;">
+        <div class="logo-container">
+          <img src="{{ url_for('static', filename='images/study.png') }}" alt="Company Logo" class="mb-4" style="max-width: 100px;">
+        </div>
+        <h3 class="mt-4 mb-4"  style="color:white;" class="centered-text;">Admin Dashboard</h3>
+        <ul class="list-group" >
+          <a class="list-group-item" href="{{ url_for('adminfunc', template='issueebooks.html') }}" style="color: black !important;">Issuing Ebooks</a>
+          <a class="list-group-item" href="{{ url_for('adminfunc', template='sales.html') }}" style="color: black !important;">Sales</a>
+          <a class="list-group-item" href="{{ url_for('adminfunc', template='addcategory.html') }}" style="color: black !important;">Add Category</a>
+          <a class="list-group-item" href="{{ url_for('adminfunc', template='addbook.html', categories=categories) }}" style="color: black !important;">Add Book</a>
+          <a class="list-group-item" href="{{ url_for('adminfunc', template='freebookview.html') }}" style="color: black !important;">Free Book view</a>
+          <a class="list-group-item" href="{{ url_for('adminfunc', template='rentedbook.html') }}" style="color: black !important;">Rented Book</a>
+          <a class="list-group-item" href="{{ url_for('adminfunc', template='sectionmanagment.html') }}" style="color: black !important;">Section Managment</a>
+          <a class="list-group-item" href="{{ url_for('adminfunc', template='bookmanagment.html') }}" style="color: black !important;">Book Managment</a>
+          <a class="list-group-item" href="{{ url_for('adminfunc', template='availablebook.html') }}" style="color: black !important;">Available Book</a>
+          <!-- Add more options as needed -->
+        </ul>
+      </div>
+      
+      <!-- Right Section for Detail Editing -->
+      <!-- Right Section for Detail Editing -->
+    <div class="col-md-9" style="height: 100vh;">
+      <div class="container">
+        <div class="row mt-4">
+          <div class="col">
+            <h1>{% include template %}</h1>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </div>
+  </div>
+</body>
+</html>

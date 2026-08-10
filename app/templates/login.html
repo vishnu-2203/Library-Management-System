@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>user login</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+    body, html {
+      height: 100%;
+      margin: 0;
+    }
+    .video-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+    }
+    video {
+      min-width: 100%;
+      min-height: 100%;
+      width: auto;
+      height: auto;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .overlay-form {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(255, 255, 255, 0.8);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 0px 20px 0px rgba(0,0,0,0.75);
+    }
+    .logo-container {
+      display: flex;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'warning' %}
+                    <div class="flash-message alert alert-danger">
+                        {{ message }}
+                    </div>
+                {% else %}
+                    <div class="flash-message alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<script>
+    // Function to remove flash messages after 3 seconds
+    document.addEventListener('DOMContentLoaded', function () {
+        const flashMessages = document.querySelectorAll('.flash-message');
+        flashMessages.forEach(function (flash) {
+            setTimeout(function () {
+                flash.remove();
+            }, 3000);
+        });
+    });
+</script>
+
+<div class="video-container">
+  <video autoplay muted loop>
+    <source src="{{ url_for('static', filename='videos/Library.mp4') }}" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+</div>
+
+<div class="overlay-form">
+  <div class="logo-container">
+    <img src="{{ url_for('static', filename='images/study.png') }}" alt="Company Logo" class="mb-4" style="max-width: 100px;">
+  </div>
+  <h2 class="mb-4" style="text-align: center;">User Login</h2>
+  <form id="login-form" action="/login" method="POST">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input type="text" class="form-control" id="username" placeholder="Enter username" name="username" required>
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" class="form-control" id="password" placeholder="Password" name="password" required>
+    </div>
+    <div class="form-check mb-3">
+      <input type="checkbox" class="form-check-input" id="rememberMe">
+      <label class="form-check-label" for="rememberMe">Remember me</label>
+    </div>
+    <div class="mb-3">
+      <a href="#" class="text-decoration-none">Forgot password?</a>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" value="Login">Login</button>
+  </form>
+  <hr>
+  <p class="text-center mb-0">Don't have an account? <a href="{{ url_for('signup') }}" class="text-decoration-none">Sign Up</a></p>
+  <hr>
+  <p class="text-center mb-0">Login as an Admin <a href="{{ url_for('adminlog') }}" class="text-decoration-none">Admin login</a></p>
+</div>
+
+<script>
+  document.getElementById("login-form").addEventListener("submit", function(event) {
+    event.preventDefault();
+    var form = this;
+    var formData = new FormData(form);
+    var xhr = new XMLHttpRequest();
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === XMLHttpRequest.DONE) {
+        if (xhr.status === 200) {
+          var response = xhr.responseText;
+          if (response === "success") {
+            displayLoginMessage("Login successful. Redirecting to home page...", true);
+          } else {
+            displayLoginMessage("Invalid username or password. Please try again.", false);
+          }
+        }
+      }
+    };
+    xhr.open(form.method, form.action, true);
+    xhr.send(formData);
+  });
+
+  function displayLoginMessage(message, isSuccess) {
+    var loginForm = document.getElementById("login-form");
+    var messageBox = document.createElement("div");
+    messageBox.className = "alert alert-" + (isSuccess ? "success" : "danger");
+    messageBox.setAttribute("role", "alert");
+    messageBox.textContent = message;
+    loginForm.parentNode.insertBefore(messageBox, loginForm.nextSibling);
+    setTimeout(function() {
+      messageBox.parentNode.removeChild(messageBox);
+      if (isSuccess) {
+        window.location.href = "{{ url_for('home') }}";
+      }
+    }, 2000);
+  }
+</script>
+
+</body>
+</html>
